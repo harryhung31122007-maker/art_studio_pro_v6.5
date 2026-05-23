@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Art Idea Studio Max</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- ========================================================================================= -->
+    <!-- ================================== PHẦN 1: CSS (GIAO DIỆN) ============================== -->
+    <!-- ===================== SAU NÀY BẠN CÓ THỂ TÁCH PHẦN NÀY RA FILE .CSS ===================== -->
+    <!-- ========================================================================================= -->
+    <style>
+        :root {
+            --font-main: 'Quicksand', sans-serif;
+            --bouncy: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --smooth: 0.3s ease;
+            --gallery-col-size: 160px;
+            --ref-img-size: 140px;
+        }
+
+        /* Themes */
+        [data-theme="light"] { --bg-1:#fafafa; --bg-2:#f4f4f5; --bg-3:#e4e4e7; --glass-bg:rgba(255,255,255,0.7); --glass-border:rgba(255,255,255,0.6); --glass-shadow:0 8px 32px 0 rgba(31,38,135,0.06); --text-primary:#27272a; --text-secondary:#71717a; --accent:#8b5cf6; --accent-hover:#a78bfa; --danger:#fb7185; }
+        [data-theme="dark"] { --bg-1:#18181b; --bg-2:#27272a; --bg-3:#1f1f22; --glass-bg:rgba(39,39,42,0.6); --glass-border:rgba(255,255,255,0.05); --glass-shadow:0 10px 40px 0 rgba(0,0,0,0.4); --text-primary:#f4f4f5; --text-secondary:#a1a1aa; --accent:#a78bfa; --accent-hover:#8b5cf6; --danger:#fb7185; }
+        [data-theme="midnight"] { --bg-1:#0f172a; --bg-2:#1e293b; --bg-3:#111827; --glass-bg:rgba(30,41,59,0.65); --glass-border:rgba(255,255,255,0.04); --glass-shadow:0 10px 40px 0 rgba(0,0,0,0.5); --text-primary:#f8fafc; --text-secondary:#94a3b8; --accent:#38bdf8; --accent-hover:#0ea5e9; --danger:#f43f5e; }
+        [data-theme="abyss"] { --bg-1:#000000; --bg-2:#09090b; --bg-3:#050505; --glass-bg:rgba(15,15,15,0.75); --glass-border:rgba(255,255,255,0.03); --glass-shadow:0 10px 40px 0 rgba(0,0,0,0.7); --text-primary:#e4e4e7; --text-secondary:#71717a; --accent:#10b981; --accent-hover:#059669; --danger:#ef4444; }
+        [data-theme="sakura"] { --bg-1:#fff1f2; --bg-2:#ffe4e6; --bg-3:#fce7f3; --glass-bg:rgba(255,255,255,0.6); --glass-border:rgba(254,205,211,0.5); --glass-shadow:0 8px 32px 0 rgba(251,113,133,0.1); --text-primary:#4c0519; --text-secondary:#9f1239; --accent:#fb7185; --accent-hover:#f43f5e; --danger:#ef4444; }
+        [data-theme="ocean"] { --bg-1:#f0f9ff; --bg-2:#e0f2fe; --bg-3:#bae6fd; --glass-bg:rgba(255,255,255,0.6); --glass-border:rgba(186,230,253,0.5); --glass-shadow:0 8px 32px 0 rgba(14,165,233,0.1); --text-primary:#082f49; --text-secondary:#0369a1; --accent:#0ea5e9; --accent-hover:#0284c7; --danger:#f43f5e; }
+        [data-theme="coffee"] { --bg-1:#f5ebd9; --bg-2:#e8dcc4; --bg-3:#d7c7a9; --glass-bg:rgba(255,255,255,0.5); --glass-border:rgba(215,199,169,0.5); --glass-shadow:0 8px 32px 0 rgba(166,124,82,0.1); --text-primary:#43302b; --text-secondary:#755c54; --accent:#a67c52; --accent-hover:#855f3a; --danger:#d94a38; }
+
+        .theme-transition, .theme-transition * { transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease !important; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { font-size: 16px; } /* Cơ sở để scale font chữ */
+        body { font-family: var(--font-main); color: var(--text-primary); overflow-x: hidden; background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3)); background-size: 300% 300%; animation: gradientBG 20s ease infinite; min-height: 100vh; }
+        body.no-scroll { overflow: hidden; }
+        
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        button, select, input { font-family: var(--font-main); background: none; border: none; cursor: pointer; color: inherit; outline: none; }
+        svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        .glass { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+        .bouncy { transition: transform var(--bouncy), box-shadow var(--bouncy), background-color var(--smooth); }
+        .bouncy:hover { transform: translateY(-2px) scale(1.02); }
+        .bouncy:active { transform: scale(0.98); }
+
+        /* HEADER */
+        .fixed-header { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 1000px; z-index: 50; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;}
+        .fixed-header > * { pointer-events: auto; }
+        .compact-pill { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 50px; position: relative; }
+        .header-title { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.5px; }
+        .icon-group { display: flex; gap: 8px; }
+        .btn-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(120, 120, 120, 0.1); }
+        .btn-icon.active-mode { background: var(--accent); color: white; }
+        .divider { width: 1px; height: 18px; background: var(--text-secondary); opacity: 0.3; margin: 0 4px; }
+        
+        /* THEME MENU */
+        .theme-menu { position: absolute; top: 55px; left: 50%; transform: translateX(-50%) scale(0.9); opacity: 0; pointer-events: none; padding: 12px; border-radius: 20px; display: flex; gap: 10px; flex-wrap: wrap; width: max-content; max-width: 250px; z-index: 60; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .theme-menu.active { opacity: 1; pointer-events: all; transform: translateX(-50%) scale(1); }
+        .theme-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .theme-swatch:hover { transform: scale(1.15); }
+
+        /* FOLDERS UI */
+        .folders-wrapper { margin: 80px auto 20px auto; max-width: 1000px; padding: 0 24px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; align-items: center; transition: opacity 0.3s; }
+        .folders-wrapper::-webkit-scrollbar { display: none; }
+        .folder-tab { padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; background: rgba(120,120,120,0.1); transition: all 0.2s; position: relative; }
+        .folder-tab.active { background: var(--accent); color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .folder-tab:hover:not(.active) { background: rgba(120,120,120,0.2); }
+        .folder-tab.drag-over { border: 2px dashed var(--accent); opacity: 0.7; }
+        .btn-add-folder { width: 34px; height: 34px; border-radius: 50%; background: var(--glass-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px dashed var(--text-secondary); }
+
+        /* SIZE CONTROLS */
+        .grid-size-controls { max-width: 1000px; margin: 0 auto 10px auto; padding: 0 24px; display: flex; justify-content: flex-end; gap: 8px; transition: opacity 0.3s;}
+        .size-btn { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--glass-bg); border: 1px solid var(--glass-border); opacity: 0.6; transition: opacity 0.2s, background 0.2s; }
+        .size-btn.active { opacity: 1; background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* MAIN VIEWS */
+        #view-home, #view-trash { padding: 0px 24px 100px 24px; min-height: 100vh; max-width: 1000px; margin: 0 auto; transition: opacity 0.3s; }
+        #view-trash { padding-top: 80px; } 
+        .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gallery-col-size), 1fr)); gap: 24px; transition: grid-template-columns 0.4s ease; }
+        
+        .note-card { border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; aspect-ratio: 3/4; cursor: pointer; position: relative; user-select: none; transform-origin: center; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .note-card.dragging { opacity: 0.4; transform: scale(1.05); z-index: 100; border: 2px dashed var(--accent); }
+        .note-card.drag-over { transform: scale(1.05); box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+        
+        .note-card.selected { border: 3px solid var(--accent); transform: scale(0.95); }
+        .note-card.selected::after { content: '✓'; position: absolute; top: 10px; left: 10px; width: 24px; height: 24px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+        .note-card-cover { height: 65%; width: 100%; position: relative; overflow: hidden; }
+        .note-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; pointer-events: none; }
+        .note-card:hover .note-card-cover img { transform: scale(1.08); }
+        .note-card-content { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; justify-content: center;}
+        .note-card-title { font-weight: 600; font-size: 1rem; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 20px;}
+        .note-card-tags { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
+        
+        .note-menu-btn { position: absolute; right: 8px; bottom: 10px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: rgba(120,120,120,0.1); border-radius: 50%; opacity: 0; transition: opacity 0.2s, background 0.2s; z-index: 5;}
+        .note-card:hover .note-menu-btn { opacity: 1; }
+        .note-menu-btn:hover { background: rgba(120,120,120,0.2); }
+        
+        .context-menu { position: absolute; background: var(--bg-1); border: 1px solid var(--glass-border); border-radius: 12px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 110; display: none; flex-direction: column; gap: 2px; min-width: 140px;}
+        .context-menu.active { display: flex; }
+        .ctx-item { padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; display:flex; align-items:center; gap:10px; transition: background 0.2s;}
+        .ctx-item:hover { background: rgba(120,120,120,0.1); }
+
+        .fab { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 10; border: 1px solid rgba(255,255,255,0.2);}
+
+        /* Multi-select Action Bar */
+        .multi-action-bar { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 15px; padding: 12px 24px; border-radius: 50px; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .multi-action-bar.active { bottom: 30px; }
+        .multi-action-btn { font-weight: 600; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 20px; transition: background 0.2s;}
+        .multi-action-btn:hover { background: rgba(120,120,120,0.15); }
+
+        /* EDITOR VIEW */
+        #view-editor { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: linear-gradient(135deg, var(--bg-1), var(--bg-3)); z-index: 100; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
+        #view-editor.active { transform: translateX(0); }
+        
+        .editor-main { flex-grow: 1; padding: 90px 24px 80px 24px; overflow-y: auto; overflow-x: hidden; width: 100%; }
+        .editor-inner-container { max-width: 1000px; margin: 0 auto; position: relative; display: flex; flex-direction: column; min-height: 100%; }
+        
+        .editor-layout-wrapper { display: flex; flex-direction: column; gap: 24px; position: relative; flex-grow: 1;}
+        .editor-text-area { width: 100%; flex-grow: 1; display: flex; flex-direction: column; transition: width 0.4s ease; }
+        .editor-gallery-area { width: 100%; transition: width 0.4s ease; z-index: 10; }
+        
+        /* Bố cục chia đôi (Split Mode) */
+        .editor-layout-wrapper.split-mode { flex-direction: row; align-items: stretch; }
+        .editor-layout-wrapper.split-mode .editor-text-area { width: calc(100% - 370px); }
+        .editor-layout-wrapper.split-mode .editor-gallery-area { width: 350px; position: sticky; top: 0; align-self: flex-start; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 10px; border-left: 1px dashed var(--glass-border); padding-left: 20px; }
+        
+        .mobile-gallery-toggle { display: none; position: fixed; right: 0; top: 50%; transform: translateY(-50%); background: var(--glass-bg); padding: 20px 8px; border-radius: 12px 0 0 12px; z-index: 310; border: 1px solid var(--glass-border); border-right: none; box-shadow: -4px 0 15px rgba(0,0,0,0.05); }
+        
+        /* TITLE & FOLDER SELECT */
+        .title-input { width: 100%; font-family: var(--font-main); font-size: 2.2rem; font-weight: 700; border: none; background: transparent; color: var(--text-primary); margin-bottom: 16px; outline: none; transition: transform 0.3s ease; transform-origin: left center; }
+        .title-input:hover, .title-input:focus { transform: scale(1.01); }
+        .note-folder-select { background:transparent; border:1px solid var(--glass-border); color:var(--text-primary); padding:4px 8px; border-radius:10px; margin-bottom:14px; font-family:var(--font-main); width: max-content; }
+
+        /* TOOLBAR TỐI ƯU GỌN GÀNG HƠN */
+        .toolbar-wrapper { position: sticky; top: 0; z-index: 150; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 10px; flex-wrap: wrap; padding: 6px 10px; border-radius: 50px; transition: all 0.3s ease; border: 1px solid transparent; }
+        .toolbar-wrapper.scrolled { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid var(--glass-border); transform: translateY(-5px); }
+        
+        .toolbar-wrapper.vertical-mode { position: fixed; top: 50%; left: 10px; transform: translateY(-50%); flex-direction: column; width: 48px; padding: 12px 0; border-radius: 30px; background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-height: 85vh; overflow: hidden; }
+
+        .toolbar-pill { display: flex; gap: 2px; padding: 4px; border-radius: 50px; align-items: center; background: transparent; flex-wrap: wrap; justify-content: center; transition: all 0.3s ease; overflow: hidden; width: 100%; max-height: 500px;}
+        
+        .vertical-mode .toolbar-pill { flex-direction: column; padding: 0 8px; flex-wrap: nowrap; max-height: 100%; overflow-y: auto; scrollbar-width: none; }
+        .vertical-mode .toolbar-pill::-webkit-scrollbar { display: none; }
+
+        /* Kích thước nút toolbar compact hơn */
+        .toolbar-pill button, .toolbar-pill label, .toolbar-pill .color-picker-wrapper { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; color: var(--text-primary); transition: all 0.2s; position: relative; flex-shrink: 0;}
+        .toolbar-pill button:hover, .toolbar-pill label:hover, .toolbar-pill .color-picker-wrapper:hover { background: rgba(120, 120, 120, 0.15); color: var(--accent); transform: scale(1.1); }
+        .toolbar-pill input[type="file"] { display: none; }
+        .vertical-mode .divider { width: 18px; height: 1px; margin: 4px 0; }
+        
+        .mobile-toolbar-toggle { display: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--accent); transition: transform 0.3s; }
+        .toolbar-wrapper.collapsed .toolbar-pill { max-height: 0; opacity: 0; padding: 0; margin: 0; pointer-events: none;}
+        .toolbar-wrapper.collapsed .mobile-toolbar-toggle { transform: rotate(-90deg); }
+        
+        .color-picker-wrapper { overflow: hidden; }
+        .color-picker-wrapper input[type="color"] { position: absolute; top: -10px; left: -10px; width: 60px; height: 60px; cursor: pointer; border: none; }
+
+        /* TEXTBOX COMPACT: Tối ưu min-height */
+        .content-editor { font-size: 1.05rem; line-height: 1.8; outline: none; color: var(--text-primary); padding: 16px; border-radius: 20px; transition: background 0.3s ease; 
+            min-height: 80px; /* Textbox siêu nhỏ khi trống */
+            height: fit-content; 
+        }
+        .content-editor:hover { background: rgba(120,120,120,0.03); }
+        .content-editor:focus { background: rgba(120,120,120,0.06); }
+        .content-editor:empty:before { content: attr(data-placeholder); color: var(--text-secondary); opacity: 0.6; }
+
+        /* VIEW MODE VS EDIT MODE STYLES */
+        .view-mode-active #editor-toolbar { display: none !important; }
+        .view-mode-active #note-title { pointer-events: none; }
+        .view-mode-active #note-folder-select { pointer-events: none; appearance: none; border: 1px solid transparent; padding-left: 0; font-weight: 600;}
+        .view-mode-active .btn-remove-img { display: none !important; }
+        .view-mode-active .content-editor { background: transparent !important; padding: 16px 0; }
+        .view-mode-active .palette-swatch .delete-overlay { display: none !important; }
+
+        /* Gallery controls */
+        .gallery-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+        .gallery-title { font-weight: 600; font-size: 1.1rem; }
+        .gallery-size-controls { display: flex; gap: 6px; }
+        .gallery-size-controls button { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(120,120,120,0.1); transition: 0.2s;}
+        .gallery-size-controls button.active { background: var(--accent); color: white; }
+
+        .image-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ref-img-size), 1fr)); gap: 16px; padding-bottom: 60px; transition: grid-template-columns 0.3s ease; }
+        .image-wrapper { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1; cursor: pointer; box-shadow: var(--glass-shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; border: 1px solid rgba(120,120,120,0.1);}
+        .image-wrapper:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .image-wrapper.dragging { opacity: 0.5; transform: scale(0.95); }
+        .image-wrapper.drag-over { transform: scale(1.05); border: 2px dashed var(--accent); }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .btn-remove-img { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.4); color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 5; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.2);}
+        .btn-remove-img:hover { background: rgba(0,0,0,0.7); transform: scale(1.1); }
+        .btn-remove-img.confirming { background: var(--danger); border-color: white; transform: scale(1.15); animation: pulse 1s infinite;}
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(251,113,133,0.5); } 70% { box-shadow: 0 0 0 8px rgba(251,113,133,0); } 100% { box-shadow: 0 0 0 0 rgba(251,113,133,0); } }
+
+        .palette-swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid var(--glass-border); position: relative; overflow: hidden; }
+        .palette-swatch .delete-overlay { position: absolute; inset: 0; background: rgba(251, 113, 133, 0.9); display: flex; align-items: center; justify-content: center; color: white; opacity: 0; transition: opacity 0.2s; }
+        .palette-swatch.confirming .delete-overlay { opacity: 1; }
+
+        /* LIGHTBOX */
+        #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(8px); }
+        #lightbox.active { opacity: 1; pointer-events: all; }
+        #lightbox img { max-width: 90%; max-height: 85vh; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transition: transform 0.3s; margin-bottom: 40px; }
+        
+        .lb-close-top { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; backdrop-filter: blur(10px); transition: 0.2s; z-index: 5001;}
+        .lb-close-top:hover { background: rgba(251,113,133,0.8); transform: scale(1.1); }
+
+        .lb-nav-pill { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; padding: 10px 24px; border-radius: 50px; background: rgba(30,30,30,0.6); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); color: white; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 5001;}
+        .lb-btn { background: transparent; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.05); }
+        .lb-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+        .lb-counter { font-weight: 600; font-size: 1rem; letter-spacing: 1px; min-width: 50px; text-align: center;}
+
+        /* SKETCH UI */
+        #view-sketch { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-1); z-index: 2000; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        #view-sketch.active { transform: translateY(0); }
+        .sketch-header { padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(10px); z-index: 20;}
+        
+        .sketch-toolbar-glass { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 12px 24px; display: flex; gap: 14px; align-items: center; overflow-x: auto; max-width: 95%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 10; }
+        .sketch-toolbar-glass::-webkit-scrollbar { display: none; }
+        .sketch-tool-btn { padding: 8px; border-radius: 12px; background: rgba(120,120,120,0.1); font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all 0.2s; position: relative; cursor: pointer;}
+        .sketch-tool-btn.active-tool { background: var(--accent); color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+        .sketch-tool-btn:hover { background: rgba(120,120,120,0.2); transform: translateY(-2px); }
+        .sketch-tool-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .sketch-slider-label { font-size: 0.7rem; font-weight: bold; opacity: 0.7; }
+        
+        .canvas-container { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(rgba(120,120,120,0.05) 0% 25%, transparent 0% 50%) 50% / 20px 20px; padding: 20px; margin-top: 50px; }
+        canvas { background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-radius: 8px; touch-action: none; }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); z-index: 4000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: var(--bg-1); padding: 28px; border-radius: 28px; width: 90%; max-width: 360px; text-align: center; transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid var(--glass-border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);}
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; }
+        .modal-desc { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;}
+        .modal-actions { display: flex; gap: 12px; justify-content: center; }
+        .modal-btn { padding: 12px 20px; border-radius: 50px; font-weight: 600; flex: 1; transition: background 0.2s, transform 0.2s;}
+        .modal-btn:hover { transform: scale(1.02); }
+        .modal-btn-cancel { background: rgba(120,120,120,0.15); }
+        .modal-btn-confirm { background: var(--danger); color: white; }
+        .modal-input, .modal-select { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-family: var(--font-main); margin-bottom: 20px; outline: none; transition: border-color 0.2s;}
+        .modal-input:focus, .modal-select:focus { border-color: var(--accent); }
+
+        /* RATIO SELECTOR UI */
+        .ratio-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+        .ratio-box { padding: 16px 8px; border-radius: 12px; background: rgba(120,120,120,0.05); cursor: pointer; border: 2px solid transparent; font-weight: 600; transition: 0.2s; }
+        .ratio-box:hover { background: rgba(120,120,120,0.15); transform: translateY(-2px); }
+        .ratio-box.active { border-color: var(--accent); color: var(--accent); background: rgba(139, 92, 246, 0.1); }
+
+        .hidden { display: none !important; }
+
+        /* MEDIA QUERIES TỐI ƯU MOBILE */
+        @media (max-width: 800px) {
+            html { font-size: 15px; } /* Scale font nhỏ lại tí */
+            .editor-layout-wrapper.split-mode .editor-text-area { width: 100%; }
+            .editor-layout-wrapper.split-mode .editor-gallery-area { 
+                position: fixed; top: 0; right: -340px; width: 320px; height: 100vh; max-height: 100vh; background: var(--glass-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); z-index: 300; padding: 80px 20px 20px 20px; border-left: 1px solid var(--glass-border); transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: -10px 0 30px rgba(0,0,0,0.2); 
+            }
+            .editor-layout-wrapper.split-mode .editor-gallery-area.show { right: 0; }
+            .editor-layout-wrapper.split-mode .mobile-gallery-toggle { display: flex; }
+        }
+
+        @media (max-width: 600px) {
+            html { font-size: 14px; } /* Scale thêm cho điện thoại nhỏ */
+            .fixed-header { top: 10px; width: 95%; }
+            .header-title { font-size: 1rem; }
+            .btn-icon { width: 34px; height: 34px; }
+            .compact-pill { padding: 6px 12px; gap: 4px; }
+            .folders-wrapper { margin-top: 70px; }
+            
+            .mobile-toolbar-toggle { display: flex; }
+            .toolbar-wrapper { border-radius: 20px; flex-direction: column; align-items: flex-start; }
+            .toolbar-wrapper.vertical-mode { align-items: center; }
+            
+            .toolbar-pill button, .toolbar-pill label, .toolbar-pill .color-picker-wrapper { width: 28px; height: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================================================================= -->
+    <!-- ================================== PHẦN 2: HTML (CẤU TRÚC) ============================== -->
+    <!-- ========================================================================================= -->
+
+    <!-- HEADER TRANG CHỦ -->
+    <header class="fixed-header" id="main-header">
+        <div class="compact-pill glass bouncy">
+            <span class="header-title" data-i18n="appTitle">Studio Max V6.1</span>
+        </div>
+        <div class="compact-pill glass">
+            <button class="btn-icon bouncy" id="btn-select-mode" title="Chọn nhiều">
+                <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </button>
+            <div class="divider"></div>
+            <button class="btn-icon bouncy" id="btn-lang-toggle" title="Language">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </button>
+            <div class="divider"></div>
+            
+            <button class="btn-icon bouncy" id="btn-theme-toggle" title="Theme">
+                <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+            <div class="theme-menu glass" id="theme-menu">
+                <div class="theme-swatch" style="background: #fafafa" onclick="setTheme('light')" title="Light"></div>
+                <div class="theme-swatch" style="background: #27272a" onclick="setTheme('dark')" title="Dark"></div>
+                <div class="theme-swatch" style="background: #0f172a" onclick="setTheme('midnight')" title="Midnight"></div>
+                <div class="theme-swatch" style="background: #050505" onclick="setTheme('abyss')" title="Abyss"></div>
+                <div class="theme-swatch" style="background: #fce7f3" onclick="setTheme('sakura')" title="Sakura"></div>
+                <div class="theme-swatch" style="background: #e0f2fe" onclick="setTheme('ocean')" title="Ocean"></div>
+                <div class="theme-swatch" style="background: #d7c7a9" onclick="setTheme('coffee')" title="Coffee"></div>
+            </div>
+
+            <div class="divider"></div>
+            <button class="btn-icon bouncy" id="btn-view-trash" title="Thùng rác">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- FOLDERS -->
+    <div class="folders-wrapper" id="folders-container">
+        <!-- Render động -->
+    </div>
+
+    <!-- SIZE CONTROLS CHO TRANG CHỦ -->
+    <div class="grid-size-controls" id="grid-size-controls">
+        <button class="size-btn" onclick="setGridSize('110px', this)" title="Nhỏ"><svg viewBox="0 0 24 24" style="width:14px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
+        <button class="size-btn active" onclick="setGridSize('160px', this)" title="Vừa"><svg viewBox="0 0 24 24" style="width:18px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
+        <button class="size-btn" onclick="setGridSize('250px', this)" title="Lớn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg></button>
+    </div>
+
+    <!-- CONTEXT MENU CHO GHI CHÚ -->
+    <div id="note-context-menu" class="context-menu glass">
+        <div class="ctx-item" onclick="handleCtxAction('move')"><svg viewBox="0 0 24 24" style="width:16px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> Đổi Thư mục</div>
+        <div class="ctx-item" style="color:var(--danger)" onclick="handleCtxAction('delete')"><svg viewBox="0 0 24 24" style="width:16px"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Xóa</div>
+    </div>
+
+    <main id="view-home">
+        <div class="notes-grid" id="notes-grid"></div>
+        <button class="fab bouncy" id="btn-new-note" title="Tạo Idea mới">
+            <svg viewBox="0 0 24 24" style="width: 28px; height: 28px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+    </main>
+
+    <main id="view-trash" class="hidden">
+        <div class="fixed-header" style="opacity: 1; transform: translateX(-50%); position: relative; margin-bottom: 30px; top: 0;">
+            <button class="compact-pill glass bouncy" id="btn-back-home">
+                <svg viewBox="0 0 24 24" style="margin-right: 4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> <span data-i18n="back">Trở về</span>
+            </button>
+            <button class="compact-pill glass bouncy" id="btn-empty-trash" style="color: var(--danger);">
+                <span data-i18n="emptyTrash">Dọn sạch</span>
+            </button>
+        </div>
+        <div class="notes-grid" id="trash-grid" style="opacity: 0.85;"></div>
+    </main>
+
+    <!-- Thanh công cụ chọn nhiều (Dùng chung cho cả Home & Trash) -->
+    <div class="multi-action-bar glass" id="multi-action-bar">
+        <span id="multi-count" style="font-weight: 700; margin-right: 10px;">0 Đã chọn</span>
+        <div id="home-actions" style="display:flex; gap:15px;">
+            <button class="multi-action-btn" onclick="bulkAction('move')"><svg viewBox="0 0 24 24" style="width:18px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> Chuyển</button>
+            <button class="multi-action-btn" style="color:var(--danger)" onclick="bulkAction('delete')"><svg viewBox="0 0 24 24" style="width:18px"><polyline points="3 6 5 6 21 6"></polyline></svg> Xóa</button>
+        </div>
+        <div id="trash-actions" style="display:none; gap:15px;">
+            <button class="multi-action-btn" style="color:var(--accent)" onclick="bulkAction('restore')"><svg viewBox="0 0 24 24" style="width:18px"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg> Khôi phục</button>
+            <button class="multi-action-btn" style="color:var(--danger)" onclick="bulkAction('perm_delete')"><svg viewBox="0 0 24 24" style="width:18px"><polyline points="3 6 5 6 21 6"></polyline></svg> Xóa vĩnh viễn</button>
+        </div>
+    </div>
+
+    <!-- EDITOR (CHI TIẾT IDEA) -->
+    <main id="view-editor">
+        <div class="fixed-header" style="opacity: 1;">
+            <button id="btn-back" class="compact-pill glass bouncy" style="font-weight: 600;">
+                <svg viewBox="0 0 24 24" style="margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> <span data-i18n="back">Trở về</span>
+            </button>
+            <div class="compact-pill glass">
+                <!-- NÚT VIEW/EDIT (MỚI) -->
+                <button id="btn-toggle-edit" class="btn-icon bouncy" title="Chuyển chế độ Xem/Sửa" onclick="toggleEditMode()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                <div class="divider"></div>
+                
+                <button id="btn-export" class="btn-icon bouncy" style="color: var(--accent);" title="Xuất file HTML/Backup"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg></button>
+                <button id="btn-delete" class="btn-icon bouncy hidden" style="color: var(--danger);" title="Xóa"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                
+                <div class="divider" id="save-divider"></div>
+                <button id="btn-save" class="bouncy" style="font-weight: 700; color: var(--accent); padding: 0 8px;" data-i18n="save">Lưu</button>
+            </div>
+        </div>
+
+        <div class="editor-main" id="editor-scroll-area">
+            <div class="editor-inner-container">
+                <input type="text" id="note-title" class="title-input" placeholder="Tên Idea...">
+                <select id="note-folder-select" class="note-folder-select"></select>
+                
+                <div class="toolbar-wrapper glass" id="editor-toolbar">
+                    <div class="mobile-toolbar-toggle" onclick="document.getElementById('editor-toolbar').classList.toggle('collapsed')">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="toolbar-pill bouncy">
+                        <!-- Text Formatting -->
+                        <button onclick="document.execCommand('bold', false, null)" title="Đậm"><svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path></svg></button>
+                        <button onclick="document.execCommand('italic', false, null)" title="Nghiêng"><svg viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"></line><line x1="14" y1="20" x2="5" y2="20"></line><line x1="15" y1="4" x2="9" y2="20"></line></svg></button>
+                        <button onclick="document.execCommand('underline', false, null)" title="Gạch chân"><svg viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"></path><line x1="4" y1="21" x2="20" y2="21"></line></svg></button>
+                        <button onclick="document.execCommand('strikeThrough', false, null)" title="Gạch ngang"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><path d="M16 6C16 6 14.5 4 12 4 9 4 8 5.5 8 7 8 10 16 10 16 13 16 14.5 14.5 16 12 16 9 16 8 14 8 14"></path></svg></button>
+                        
+                        <div class="divider"></div>
+                        <button onclick="document.execCommand('justifyLeft', false, null)" title="Căn trái"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="19" y2="18"></line></svg></button>
+                        <button onclick="document.execCommand('justifyCenter', false, null)" title="Căn giữa"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="5" y1="18" x2="19" y2="18"></line></svg></button>
+                        <button onclick="document.execCommand('insertUnorderedList', false, null)" title="Dấu đầu dòng"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></button>
+
+                        <div class="divider"></div>
+                        <div class="color-picker-wrapper bouncy" title="Màu chữ">
+                            <input type="color" id="text-color-picker" onchange="document.execCommand('foreColor', false, this.value)">
+                            <svg viewBox="0 0 24 24" style="pointer-events:none; position:absolute; top:6px; left:6px; width:20px; height:20px;"><path d="M4 20h16"></path><path d="M12 4l-8 12"></path><path d="M12 4l8 12"></path><path d="M8 12h8"></path></svg>
+                        </div>
+
+                        <div class="divider"></div>
+                        <div class="color-picker-wrapper bouncy" title="Lưu màu Concept">
+                            <input type="color" id="palette-picker">
+                            <svg viewBox="0 0 24 24" style="pointer-events:none; position:absolute; top:6px; left:6px; width:20px; height:20px;"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                        </div>
+                        
+                        <div class="divider"></div>
+                        <label title="Thêm ảnh Reference" class="bouncy">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            <input type="file" id="img-upload" accept="image/*" multiple>
+                        </label>
+                        <button onclick="promptSketchRatio()" title="Mở Sketch Pro" class="bouncy"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg></button>
+                        
+                        <div class="divider"></div>
+                        <!-- Layout tools -->
+                        <button onclick="toggleEditorLayout()" title="Bố cục chia đôi" class="bouncy"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line></svg></button>
+                        <button onclick="toggleToolbarMode()" title="Chuyển dọc/ngang Toolbar" class="bouncy" id="btn-toggle-toolbar"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg></button>
+                    </div>
+                </div>
+
+                <div id="saved-colors" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;"></div>
+
+                <div class="editor-layout-wrapper" id="editor-layout">
+                    <div class="editor-text-area">
+                        <div id="note-content" class="content-editor glass" contenteditable="true" data-placeholder="Ghi chú chi tiết, mô tả..."></div>
+                    </div>
+                    <div class="editor-gallery-area" id="editor-gallery">
+                        <div class="gallery-header">
+                            <span class="gallery-title">References</span>
+                            <div class="gallery-size-controls" id="gal-ctrls">
+                                <button onclick="setRefSize('80px', this)" title="Nhỏ"><svg viewBox="0 0 24 24" style="width:14px"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
+                                <button onclick="setRefSize('140px', this)" class="active" title="Vừa"><svg viewBox="0 0 24 24" style="width:18px"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
+                                <button onclick="setRefSize('220px', this)" title="Lớn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg></button>
+                            </div>
+                        </div>
+                        <div id="image-gallery" class="image-gallery"></div>
+                    </div>
+                    <button class="mobile-gallery-toggle" onclick="document.getElementById('editor-gallery').classList.toggle('show')">
+                        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SKETCH PRO -->
+    <div id="view-sketch">
+        <div class="sketch-header">
+            <div class="header-title">Sketch Pro <span style="font-size:0.7rem; font-weight:normal;">(Ctrl+Z / Ctrl+Y)</span></div>
+            <div class="icon-group">
+                <button class="sketch-tool-btn bouncy" onclick="clearSketchCanvas()" title="Xóa sạch bản vẽ"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                <div class="divider" style="margin: 0 10px;"></div>
+                <button class="sketch-tool-btn bouncy" onclick="closeSketch()" data-i18n="cancel">Hủy</button>
+                <button class="sketch-tool-btn active-tool bouncy" onclick="exportSketch()" data-i18n="export">Xuất</button>
+            </div>
+        </div>
+        
+        <div class="sketch-toolbar-glass">
+            <button class="sketch-tool-btn bouncy" onclick="undo()" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg></button>
+            <button class="sketch-tool-btn bouncy" onclick="redo()" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg></button>
+            <div class="divider"></div>
+            
+            <button class="sketch-tool-btn active-tool bouncy" id="btn-tool-brush" onclick="setTool('brush')" title="Cọ vẽ">
+                <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path></svg>
+            </button>
+            <button class="sketch-tool-btn bouncy" id="btn-tool-eraser" onclick="setTool('eraser')" title="Tẩy">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            </button>
+            <button class="sketch-tool-btn bouncy" id="btn-tool-bucket" onclick="setTool('bucket')" title="Đổ màu">
+                <svg viewBox="0 0 24 24"><path d="M19 11v9h-5v-9h5zm-7-2v11H3V9h9zm7-4v2h-5V5h5zm-7-2v4H3V3h9z" style="display:none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z" style="display:none"></path><path d="M12.5 4.5l-6 6 1.5 1.5 6-6-1.5-1.5zm6.5 10c0 2.2-1.8 4-4 4s-4-1.8-4-4 1.8-4 4-4 4 1.8 4 4z"></path></svg>
+            </button>
+            <div class="divider"></div>
+            
+            <input type="color" id="sketch-color" value="#2d3436" style="width:30px; height:30px; border:none; border-radius:50%; cursor:pointer;">
+            <div class="sketch-tool-group">
+                <span class="sketch-slider-label">Kích cỡ</span>
+                <input type="range" id="sketch-brush-size" min="1" max="100" value="5" style="width:60px;">
+            </div>
+            <div class="sketch-tool-group">
+                <span class="sketch-slider-label">Độ mờ</span>
+                <input type="range" id="sketch-opacity" min="0.1" max="1" step="0.1" value="1" style="width:60px;">
+            </div>
+            
+            <label style="display:flex; align-items:center; gap:4px; font-size:0.8rem; font-weight:bold; cursor:pointer;" title="Vuốt nhọn nét cọ">
+                <input type="checkbox" id="sketch-taper" checked> Taper
+            </label>
+        </div>
+        
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="sketch-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX UI MỚI -->
+    <div id="lightbox">
+        <button class="lb-close-top bouncy" onclick="closeLightbox()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        <img id="lightbox-img" src="">
+        <div class="lb-nav-pill">
+            <button class="lb-btn bouncy" onclick="navLightbox(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+            <span class="lb-counter" id="lb-counter">1 / 1</span>
+            <button class="lb-btn bouncy" onclick="navLightbox(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-content glass bouncy">
+            <div class="modal-title" id="modal-title">Xác nhận</div>
+            <div class="modal-desc" id="modal-desc">Nội dung</div>
+            <div id="modal-input-container" class="hidden">
+                <input type="text" id="modal-input" class="modal-input" placeholder="Nhập...">
+                <select id="modal-select" class="modal-select hidden"></select>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel bouncy" onclick="closeModal()" data-i18n="cancel">Hủy</button>
+                <button class="modal-btn modal-btn-confirm bouncy" id="modal-confirm-btn">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ratio-modal" class="modal-overlay">
+        <div class="modal-content glass bouncy">
+            <div class="modal-title">Chọn Tỉ Lệ Canvas</div>
+            <div class="ratio-grid">
+                <div class="ratio-box active" onclick="setRatioChoice(1, 1, this)">1:1</div>
+                <div class="ratio-box" onclick="setRatioChoice(4, 3, this)">4:3</div>
+                <div class="ratio-box" onclick="setRatioChoice(16, 9, this)">16:9</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel bouncy" onclick="closeRatioModal()">Hủy</button>
+                <button class="modal-btn modal-btn-confirm bouncy" style="background:var(--accent)" onclick="confirmSketchRatio()">Vẽ Ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================================= -->
+    <!-- ============================== PHẦN 3: JAVASCRIPT (LOGIC) =============================== -->
+    <!-- ===================== SAU NÀY BẠN CÓ THỂ TÁCH PHẦN NÀY RA FILE .JS ====================== -->
+    <!-- ========================================================================================= -->
+    <script>
+        // --- DICTIONARY ---
+        const dict = {
+            vi: { appTitle: "Studio Max V6.1", back: "Trở về", emptyTrash: "Dọn sạch", save: "Lưu", cancel: "Hủy", export: "Xuất", unsavedTitle: "Chưa lưu Idea!", unsavedDesc: "Thoát và mất dữ liệu?", exitNoSave: "Thoát không lưu", folderAll: "Tất cả" },
+            en: { appTitle: "Studio Max V6.1", back: "Back", emptyTrash: "Empty Trash", save: "Save", cancel: "Cancel", export: "Export", unsavedTitle: "Unsaved Changes!", unsavedDesc: "Exit without saving?", exitNoSave: "Exit", folderAll: "All" }
+        };
+        let currentLang = 'vi';
+        const updateLanguage = () => {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(dict[currentLang][key]) el.innerText = dict[currentLang][key];
+            });
+            renderFoldersUI();
+        };
+
+        // --- DB MODULE ---
+        const DBModule = (function() {
+            const dbName = 'ArtStudioMax'; const storeName = 'ideas'; let db;
+            const init = () => new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 2);
+                request.onupgradeneeded = (e) => { let db = e.target.result; if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName, { keyPath: 'id' }); };
+                request.onsuccess = (e) => { db = e.target.result; resolve(); }; request.onerror = (e) => reject(e);
+            });
+            const saveNote = (note) => new Promise(res => { const tx = db.transaction(storeName, 'readwrite'); tx.objectStore(storeName).put(note); tx.oncomplete = res; });
+            const getAllNotes = () => new Promise(res => { const tx = db.transaction(storeName, 'readonly'); const req = tx.objectStore(storeName).getAll(); req.onsuccess = () => { res(req.result.sort((a,b) => (b.order || b.timestamp) - (a.order || a.timestamp))); }; });
+            const deleteNote = (id) => new Promise(res => { const tx = db.transaction(storeName, 'readwrite'); tx.objectStore(storeName).delete(id); tx.oncomplete = res; });
+            return { init, saveNote, getAllNotes, deleteNote };
+        })();
+
+        // --- FOLDERS MANAGEMENT ---
+        let folders = JSON.parse(localStorage.getItem('maxFolders')) || [
+            {id: 'concept', name: 'Concept'}, {id: 'character', name: 'Nhân vật'}, {id: 'world', name: 'Thế giới'}
+        ];
+        let currentFolder = 'all';
+        let currentAppView = 'home';
+        
+        const saveFolders = () => { localStorage.setItem('maxFolders', JSON.stringify(folders)); renderFoldersUI(); updateEditorFolderSelect(); };
+        
+        const renderFoldersUI = () => {
+            const container = document.getElementById('folders-container');
+            container.innerHTML = `<div class="folder-tab ${currentFolder==='all'?'active':''}" data-folder="all" onclick="selectFolder('all')">${dict[currentLang].folderAll}</div>`;
+            
+            folders.forEach(f => {
+                const tab = document.createElement('div');
+                tab.className = `folder-tab ${currentFolder===f.id?'active':''}`;
+                tab.innerText = f.name;
+                
+                tab.addEventListener('dragover', (e) => { e.preventDefault(); tab.classList.add('drag-over'); });
+                tab.addEventListener('dragleave', () => tab.classList.remove('drag-over'));
+                tab.addEventListener('drop', async (e) => {
+                    e.preventDefault(); tab.classList.remove('drag-over');
+                    const noteId = e.dataTransfer.getData('noteId');
+                    if(noteId) {
+                        const note = allNotesCache.find(n => n.id === noteId);
+                        if(note && note.folder !== f.id) { note.folder = f.id; await DBModule.saveNote(note); renderHome(); }
+                    }
+                });
+
+                tab.addEventListener('click', () => { selectFolder(f.id); });
+                tab.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    showModal("Thư mục: " + f.name, "Sửa tên hoặc Xóa thư mục.", "Đổi tên", false, () => {
+                        const newName = document.getElementById('modal-input').value.trim();
+                        if(newName) { f.name = newName; saveFolders(); }
+                    }, 'text');
+                    document.getElementById('modal-input').value = f.name;
+                });
+                container.appendChild(tab);
+            });
+            
+            const addBtn = document.createElement('div'); addBtn.className = 'btn-add-folder bouncy';
+            addBtn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+            addBtn.onclick = () => {
+                showModal("Thư mục mới", "Nhập tên thư mục:", "Tạo", false, () => {
+                    const val = document.getElementById('modal-input').value.trim();
+                    if(val) { folders.push({id: 'f_'+Date.now(), name: val}); saveFolders(); }
+                }, 'text');
+            };
+            container.appendChild(addBtn);
+        };
+
+        const updateEditorFolderSelect = () => {
+            const select = document.getElementById('note-folder-select'); select.innerHTML = '';
+            folders.forEach(f => {
+                const opt = document.createElement('option'); opt.value = f.id; opt.innerText = f.name;
+                select.appendChild(opt);
+            });
+        };
+        const selectFolder = (id) => { currentFolder = id; renderFoldersUI(); renderHome(); };
+
+        // --- STATE & VARS ---
+        let currentNoteId = null;
+        let currentImages = [], currentPalette = [];
+        let allNotesCache = [];
+        let isSplitLayout = false, isVerticalToolbar = false;
+        let hasUnsavedChanges = false;
+        let activeContextMenuNoteId = null;
+        
+        let isSelectMode = false;
+        let selectedNotes = new Set();
+        let draggedImgIdx = null;
+
+        let sketchSizes = { brush: 5, eraser: 30 };
+        let sketchOpacities = { brush: 1, eraser: 1 };
+        
+        // BIẾN QUẢN LÝ CHẾ ĐỘ VIEW/EDIT
+        let isEditMode = false;
+
+        window.setTheme = (theme) => {
+            document.body.classList.add('theme-transition');
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('themeMax', theme);
+            document.getElementById('theme-menu').classList.remove('active');
+            setTimeout(() => document.body.classList.remove('theme-transition'), 500);
+        };
+
+        const initSetup = () => {
+            const savedTheme = localStorage.getItem('themeMax') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            document.getElementById('btn-theme-toggle').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('theme-menu').classList.toggle('active'); });
+            
+            document.getElementById('btn-select-mode').addEventListener('click', (e) => {
+                isSelectMode = !isSelectMode;
+                e.currentTarget.classList.toggle('active-mode', isSelectMode);
+                if(!isSelectMode) { selectedNotes.clear(); updateMultiActionBar(); renderHome(); }
+            });
+
+            document.addEventListener('click', (e) => {
+                if(!e.target.closest('.theme-menu') && !e.target.closest('#btn-theme-toggle')) document.getElementById('theme-menu').classList.remove('active');
+                if(!e.target.closest('.context-menu') && !e.target.closest('.note-menu-btn')) document.getElementById('note-context-menu').classList.remove('active');
+                if(!e.target.closest('.btn-remove-img')) document.querySelectorAll('.btn-remove-img').forEach(btn => btn.classList.remove('confirming'));
+            });
+
+            document.getElementById('btn-lang-toggle').addEventListener('click', () => { currentLang = currentLang === 'vi' ? 'en' : 'vi'; updateLanguage(); });
+
+            window.setGridSize = (size, btn) => {
+                document.documentElement.style.setProperty('--gallery-col-size', size);
+                document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            };
+            window.setRefSize = (size, btn) => {
+                document.documentElement.style.setProperty('--ref-img-size', size);
+                document.querySelectorAll('#gal-ctrls button').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            }
+
+            const markUnsaved = () => { if(isEditMode) hasUnsavedChanges = true; };
+            ['note-title', 'note-content', 'note-folder-select'].forEach(id => document.getElementById(id).addEventListener('input', markUnsaved));
+            updateEditorFolderSelect(); renderFoldersUI();
+        };
+
+        // --- MODAL SYSTEM ---
+        let confirmCallback = null;
+        const showModal = (title, desc, confirmText, isDanger, callback, inputType = false) => {
+            document.getElementById('modal-title').innerText = title; document.getElementById('modal-desc').innerText = desc;
+            
+            const inpCont = document.getElementById('modal-input-container');
+            const textInp = document.getElementById('modal-input');
+            const selInp = document.getElementById('modal-select');
+            
+            textInp.classList.add('hidden'); selInp.classList.add('hidden');
+            if(inputType === 'text') { inpCont.classList.remove('hidden'); textInp.classList.remove('hidden'); textInp.value = ''; textInp.focus(); } 
+            else if(inputType === 'select') { inpCont.classList.remove('hidden'); selInp.classList.remove('hidden'); }
+            else { inpCont.classList.add('hidden'); }
+            
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.innerText = confirmText; confirmBtn.style.background = isDanger ? 'var(--danger)' : 'var(--accent)';
+            confirmCallback = callback; document.getElementById('custom-modal').classList.add('active');
+        };
+        const closeModal = () => document.getElementById('custom-modal').classList.remove('active');
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => { if(confirmCallback) confirmCallback(); closeModal(); });
+
+        // --- HOME / MULTI-SELECT ---
+        const updateMultiActionBar = () => {
+            const bar = document.getElementById('multi-action-bar');
+            document.getElementById('multi-count').innerText = `${selectedNotes.size} Đã chọn`;
+            document.getElementById('home-actions').style.display = currentAppView === 'home' ? 'flex' : 'none';
+            document.getElementById('trash-actions').style.display = currentAppView === 'trash' ? 'flex' : 'none';
+            if(selectedNotes.size > 0) bar.classList.add('active'); else bar.classList.remove('active');
+        };
+
+        window.bulkAction = async (action) => {
+            if(selectedNotes.size === 0) return;
+            if(action === 'delete') {
+                showModal("Chuyển vào thùng rác?", `Bạn đang xóa ${selectedNotes.size} ideas.`, "Xóa", true, async () => {
+                    for(let id of selectedNotes) { const n = allNotesCache.find(x=>x.id===id); if(n) { n.isDeleted = true; await DBModule.saveNote(n); } }
+                    selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode'); renderHome();
+                });
+            } else if (action === 'move') {
+                const sel = document.getElementById('modal-select'); sel.innerHTML = '';
+                folders.forEach(f => { const opt = document.createElement('option'); opt.value = f.id; opt.innerText = f.name; sel.appendChild(opt); });
+                showModal("Chuyển thư mục", `Chuyển ${selectedNotes.size} ideas sang:`, "Chuyển", false, async () => {
+                    const targetId = sel.value;
+                    for(let id of selectedNotes) { const n = allNotesCache.find(x=>x.id===id); if(n) { n.folder = targetId; await DBModule.saveNote(n); } }
+                    selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode'); renderHome();
+                }, 'select');
+            } else if (action === 'restore') {
+                for(let id of selectedNotes) { const n = allNotesCache.find(x=>x.id===id); if(n) { n.isDeleted = false; await DBModule.saveNote(n); } }
+                selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode'); renderHome();
+            } else if (action === 'perm_delete') {
+                showModal("Xóa vĩnh viễn?", `Bạn đang xóa vĩnh viễn ${selectedNotes.size} ideas. Không thể hoàn tác!`, "Xóa Vĩnh Viễn", true, async () => {
+                    for(let id of selectedNotes) { await DBModule.deleteNote(id); }
+                    selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode'); renderHome();
+                });
+            }
+        };
+
+        const renderHome = async () => {
+            allNotesCache = await DBModule.getAllNotes();
+            const activeNotes = allNotesCache.filter(n => !n.isDeleted && (currentFolder === 'all' || n.folder === currentFolder));
+            const trashNotes = allNotesCache.filter(n => n.isDeleted);
+            
+            const renderGrid = (notes, container, isTrash) => {
+                container.innerHTML = '';
+                notes.forEach((note) => {
+                    const card = document.createElement('div');
+                    card.className = `note-card glass bouncy ${selectedNotes.has(note.id) ? 'selected' : ''}`;
+                    card.draggable = !isSelectMode;
+                    
+                    let coverHtml = note.images && note.images.length > 0 ? `<div class="note-card-cover"><img src="${note.images[0]}"></div>` : `<div class="note-card-cover" style="background:rgba(0,0,0,0.05);"></div>`;
+                    let menuHtml = (!isTrash && !isSelectMode) ? `<button class="note-menu-btn" onclick="event.stopPropagation(); openNoteMenu(event, '${note.id}')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button>` : '';
+
+                    card.innerHTML = `${coverHtml}<div class="note-card-content"><div class="note-card-title">${note.title || 'Untitled'}</div><div class="note-card-tags">${note.images?note.images.length:0} Refs</div></div>${menuHtml}`;
+                    
+                    if(!isSelectMode && !isTrash) {
+                        card.addEventListener('dragstart', (e) => { 
+                            e.dataTransfer.setData('noteId', note.id); 
+                            e.dataTransfer.setData('type', 'card');
+                            setTimeout(()=>card.classList.add('dragging'), 0); 
+                        });
+                        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+                        card.addEventListener('dragover', (e) => { e.preventDefault(); card.classList.add('drag-over'); });
+                        card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+                        card.addEventListener('drop', async (e) => {
+                            e.preventDefault(); card.classList.remove('drag-over');
+                            const draggedNoteId = e.dataTransfer.getData('noteId');
+                            const type = e.dataTransfer.getData('type');
+                            if(type === 'card' && draggedNoteId && draggedNoteId !== note.id) {
+                                const noteA = allNotesCache.find(n => n.id === draggedNoteId);
+                                const noteB = note;
+                                const tempOrder = noteA.order || noteA.timestamp;
+                                noteA.order = noteB.order || noteB.timestamp;
+                                noteB.order = tempOrder;
+                                if(noteA.order === noteB.order) noteA.order += 1;
+                                await DBModule.saveNote(noteA);
+                                await DBModule.saveNote(noteB);
+                                renderHome();
+                            }
+                        });
+                    }
+
+                    card.addEventListener('click', () => {
+                        if (isSelectMode) {
+                            if(selectedNotes.has(note.id)) { selectedNotes.delete(note.id); card.classList.remove('selected'); } 
+                            else { selectedNotes.add(note.id); card.classList.add('selected'); }
+                            updateMultiActionBar();
+                        } else if(isTrash) { 
+                            showModal("Khôi phục?", "Mang idea về lại?", "Khôi phục", false, async () => { note.isDeleted = false; await DBModule.saveNote(note); renderHome(); }); 
+                        } else {
+                            openEditor(note);
+                        }
+                    });
+                    container.appendChild(card);
+                });
+            };
+            renderGrid(activeNotes, document.getElementById('notes-grid'), false);
+            renderGrid(trashNotes, document.getElementById('trash-grid'), true);
+        };
+
+        window.openNoteMenu = (e, noteId) => {
+            activeContextMenuNoteId = noteId; const ctxMenu = document.getElementById('note-context-menu');
+            ctxMenu.style.left = e.clientX + 'px'; ctxMenu.style.top = e.clientY + 'px'; ctxMenu.classList.add('active');
+        };
+        window.handleCtxAction = async (action) => {
+            const note = allNotesCache.find(n => n.id === activeContextMenuNoteId); if(!note) return;
+            if(action === 'delete') { note.isDeleted = true; await DBModule.saveNote(note); renderHome(); } 
+            else if (action === 'move') {
+                const sel = document.getElementById('modal-select'); sel.innerHTML = '';
+                folders.forEach(f => { const opt = document.createElement('option'); opt.value = f.id; opt.innerText = f.name; sel.appendChild(opt); });
+                sel.value = note.folder;
+                showModal("Đổi thư mục", "Chọn thư mục mới:", "Chuyển", false, async () => {
+                    note.folder = sel.value; await DBModule.saveNote(note); renderHome();
+                }, 'select');
+            }
+            document.getElementById('note-context-menu').classList.remove('active');
+        };
+
+        document.getElementById('btn-empty-trash').addEventListener('click', () => {
+            const trashNotes = allNotesCache.filter(n => n.isDeleted);
+            if(trashNotes.length === 0) return;
+            showModal("Dọn sạch thùng rác?", "Xóa vĩnh viễn toàn bộ idea trong thùng rác. Không thể hoàn tác!", "Dọn sạch", true, async () => {
+                for(let n of trashNotes) { await DBModule.deleteNote(n.id); }
+                renderHome();
+            });
+        });
+
+        // --- EXPORT EVENT ---
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const title = document.getElementById('note-title').value.trim() || 'Untitled';
+            const content = document.getElementById('note-content').innerHTML;
+            let htmlString = `<html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:sans-serif; max-width:800px; margin: 0 auto; padding: 20px;} img{max-width:100%; border-radius:10px; margin:10px 0;}</style></head><body>`;
+            htmlString += `<h1>${title}</h1><div>${content}</div><h2>References</h2><div>`;
+            currentImages.forEach(img => { htmlString += `<img src="${img}">`; });
+            htmlString += `</div></body></html>`;
+            
+            const blob = new Blob([htmlString], {type: "text/html"});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Idea_${title}.html`;
+            a.click();
+        });
+
+
+        // --- EDITOR LOGIC ---
+        
+        // HÀM TOGGLE VIEW/EDIT MODE
+        window.toggleEditMode = (forceState = null) => {
+            if(forceState !== null) {
+                isEditMode = forceState;
+            } else {
+                isEditMode = !isEditMode;
+            }
+            
+            const editorView = document.getElementById('view-editor');
+            const contentBox = document.getElementById('note-content');
+            const editBtn = document.getElementById('btn-toggle-edit');
+            const saveBtn = document.getElementById('btn-save');
+            const saveDiv = document.getElementById('save-divider');
+            
+            if(!isEditMode) {
+                // Chế độ VIEW
+                editorView.classList.add('view-mode-active');
+                contentBox.contentEditable = "false";
+                saveBtn.style.display = "none";
+                saveDiv.style.display = "none";
+                // Đổi icon sang hình Cây bút (để người dùng click vào sẽ sang Edit mode)
+                editBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+                editBtn.style.color = "var(--text-primary)";
+            } else {
+                // Chế độ EDIT
+                editorView.classList.remove('view-mode-active');
+                contentBox.contentEditable = "true";
+                saveBtn.style.display = "block";
+                saveDiv.style.display = "block";
+                // Đổi icon sang hình Con mắt (để người dùng click vào sẽ xem trước)
+                editBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+                editBtn.style.color = "var(--accent)";
+                
+                // Ẩn thanh dọc nếu đang mở để tránh vướng lúc chỉnh sửa trên mobile
+                if(isVerticalToolbar && window.innerWidth < 600) {
+                    document.getElementById('editor-toolbar').classList.add('collapsed');
+                }
+            }
+        };
+
+        const renderPalette = () => {
+            const container = document.getElementById('saved-colors'); container.innerHTML = '';
+            currentPalette.forEach((c, i) => {
+                const s = document.createElement('div'); s.className = "palette-swatch bouncy"; s.style.background = c;
+                s.innerHTML = `<div class="delete-overlay"><svg viewBox="0 0 24 24" style="width:16px;height:16px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>`;
+                s.addEventListener('click', (e) => { e.stopPropagation();
+                    if(!isEditMode) return; // Không cho xóa khi ở View mode
+                    if(s.classList.contains('confirming')) { currentPalette.splice(i, 1); hasUnsavedChanges=true; renderPalette(); }
+                    else { document.querySelectorAll('.palette-swatch').forEach(x=>x.classList.remove('confirming')); s.classList.add('confirming'); }
+                });
+                container.appendChild(s);
+            });
+        };
+
+        const renderImagesInEditor = () => {
+            const gal = document.getElementById('image-gallery'); gal.innerHTML = '';
+            currentImages.forEach((img, i) => {
+                const d = document.createElement('div'); d.className = 'image-wrapper bouncy';
+                d.draggable = isEditMode; // Chỉ cho drag khi Edit
+                
+                d.ondragstart = (e) => { 
+                    if(!isEditMode) return;
+                    draggedImgIdx = i; 
+                    e.dataTransfer.effectAllowed = 'move'; 
+                    setTimeout(() => d.classList.add('dragging'), 0); 
+                };
+                d.ondragend = () => { d.classList.remove('dragging'); };
+                d.ondragover = (e) => { if(isEditMode) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; d.classList.add('drag-over'); }};
+                d.ondragleave = () => { d.classList.remove('drag-over'); };
+                d.ondrop = (e) => {
+                    if(!isEditMode) return;
+                    e.preventDefault(); d.classList.remove('drag-over');
+                    if(draggedImgIdx === null || draggedImgIdx === i) return;
+                    const item = currentImages.splice(draggedImgIdx, 1)[0];
+                    currentImages.splice(i, 0, item);
+                    hasUnsavedChanges = true;
+                    renderImagesInEditor();
+                };
+
+                d.onclick = () => openLightbox(i);
+                
+                const btn = document.createElement('button'); btn.className = 'btn-remove-img';
+                btn.innerHTML = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    if(!isEditMode) return;
+                    if(btn.classList.contains('confirming')) { currentImages.splice(i,1); hasUnsavedChanges=true; renderImagesInEditor(); }
+                    else { document.querySelectorAll('.btn-remove-img').forEach(b => b.classList.remove('confirming')); btn.classList.add('confirming'); }
+                };
+                
+                d.innerHTML = `<img src="${img}">`; d.appendChild(btn); gal.appendChild(d);
+            });
+        };
+
+        // LIGHTBOX
+        let lbCurrentIdx = 0;
+        const updateLightboxCounter = () => { document.getElementById('lb-counter').innerText = `${lbCurrentIdx + 1} / ${currentImages.length}`; };
+        
+        window.openLightbox = (index) => {
+            if(currentImages.length === 0) return;
+            lbCurrentIdx = index; 
+            document.getElementById('lightbox-img').src = currentImages[lbCurrentIdx];
+            updateLightboxCounter();
+            document.getElementById('lightbox').classList.add('active');
+        };
+        window.closeLightbox = () => document.getElementById('lightbox').classList.remove('active');
+        window.navLightbox = (dir) => {
+            lbCurrentIdx += dir;
+            if(lbCurrentIdx < 0) lbCurrentIdx = currentImages.length - 1;
+            if(lbCurrentIdx >= currentImages.length) lbCurrentIdx = 0;
+            document.getElementById('lightbox-img').src = currentImages[lbCurrentIdx];
+            updateLightboxCounter();
+        };
+        document.addEventListener('keydown', (e) => {
+            if(document.getElementById('lightbox').classList.contains('active')) {
+                if(e.key === 'ArrowLeft') navLightbox(-1); else if(e.key === 'ArrowRight') navLightbox(1); else if(e.key === 'Escape') closeLightbox();
+            }
+        });
+
+        const openEditor = (note = null) => {
+            document.body.classList.add('no-scroll');
+            if (note) {
+                // Mở Note cũ => View Mode
+                currentNoteId = note.id; document.getElementById('note-title').value = note.title; document.getElementById('note-content').innerHTML = note.content;
+                document.getElementById('note-folder-select').value = note.folder || (folders[0]?folders[0].id:'');
+                currentImages = note.images || []; currentPalette = note.palette || []; document.getElementById('btn-delete').classList.remove('hidden');
+                toggleEditMode(false); 
+            } else {
+                // Tạo Note mới => Edit Mode
+                currentNoteId = Date.now().toString(); document.getElementById('note-title').value = ''; document.getElementById('note-content').innerHTML = '';
+                document.getElementById('note-folder-select').value = currentFolder === 'all' ? (folders[0]?folders[0].id:'') : currentFolder;
+                currentImages = []; currentPalette = []; document.getElementById('btn-delete').classList.add('hidden');
+                toggleEditMode(true);
+            }
+            hasUnsavedChanges = false; renderImagesInEditor(); renderPalette(); document.getElementById('view-editor').classList.add('active');
+        };
+
+        const saveCurrentNote = async () => {
+            const note = {
+                id: currentNoteId, title: document.getElementById('note-title').value.trim() || 'Untitled', content: document.getElementById('note-content').innerHTML,
+                folder: document.getElementById('note-folder-select').value, images: currentImages, palette: currentPalette, timestamp: Date.now(), isDeleted: false, order: allNotesCache.find(n => n.id === currentNoteId)?.order || Date.now()
+            };
+            await DBModule.saveNote(note); hasUnsavedChanges = false;
+            
+            // Lưu xong chuyển về view mode cho trực quan
+            toggleEditMode(false);
+            renderHome(); // Update home grid ngầm
+        };
+
+        const exitEditor = () => {
+            if(hasUnsavedChanges) { 
+                showModal(dict[currentLang].unsavedTitle, dict[currentLang].unsavedDesc, dict[currentLang].exitNoSave, true, () => { 
+                    hasUnsavedChanges = false; document.getElementById('view-editor').classList.remove('active'); document.body.classList.remove('no-scroll'); 
+                }); 
+            } 
+            else { 
+                document.getElementById('view-editor').classList.remove('active'); document.body.classList.remove('no-scroll'); 
+            }
+        };
+
+        window.toggleEditorLayout = () => { isSplitLayout = !isSplitLayout; document.getElementById('editor-layout').classList.toggle('split-mode', isSplitLayout); };
+        window.toggleToolbarMode = () => { isVerticalToolbar = !isVerticalToolbar; document.getElementById('editor-toolbar').classList.toggle('vertical-mode', isVerticalToolbar); };
+
+        // --- EVENTS ---
+        document.getElementById('btn-new-note').addEventListener('click', () => openEditor(null));
+        document.getElementById('btn-back').addEventListener('click', exitEditor);
+        document.getElementById('btn-save').addEventListener('click', saveCurrentNote);
+        document.getElementById('btn-delete').addEventListener('click', () => {
+             showModal("Xóa Idea?", "Bạn có chắc chắn muốn xóa?", "Xóa", true, async () => {
+                const note = allNotesCache.find(n => n.id === currentNoteId);
+                if(note) { note.isDeleted = true; await DBModule.saveNote(note); }
+                hasUnsavedChanges = false; 
+                document.getElementById('view-editor').classList.remove('active'); document.body.classList.remove('no-scroll');
+                renderHome();
+             });
+        });
+        
+        // CHUYỂN TRASH
+        document.getElementById('btn-view-trash').addEventListener('click', () => { 
+            currentAppView = 'trash'; selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode');
+            
+            document.getElementById('main-header').classList.add('hidden');
+            document.getElementById('folders-container').classList.add('hidden');
+            document.getElementById('grid-size-controls').classList.add('hidden');
+            
+            document.getElementById('view-home').classList.add('hidden'); 
+            document.getElementById('view-trash').classList.remove('hidden'); 
+        });
+        
+        // TRỞ LẠI HOME
+        document.getElementById('btn-back-home').addEventListener('click', () => { 
+            currentAppView = 'home'; selectedNotes.clear(); updateMultiActionBar(); isSelectMode = false; document.getElementById('btn-select-mode').classList.remove('active-mode');
+            
+            document.getElementById('main-header').classList.remove('hidden');
+            document.getElementById('folders-container').classList.remove('hidden');
+            document.getElementById('grid-size-controls').classList.remove('hidden');
+            
+            document.getElementById('view-trash').classList.add('hidden'); 
+            document.getElementById('view-home').classList.remove('hidden'); 
+        });
+        
+        document.getElementById('img-upload').addEventListener('change', (e) => {
+            Array.from(e.target.files).forEach(f => { const r = new FileReader(); r.onload = (ev) => { currentImages.push(ev.target.result); hasUnsavedChanges=true; renderImagesInEditor(); }; r.readAsDataURL(f); }); e.target.value = '';
+        });
+        document.getElementById('palette-picker').addEventListener('change', (e) => { if(!currentPalette.includes(e.target.value)) { currentPalette.push(e.target.value); hasUnsavedChanges=true; renderPalette(); } });
+
+        const scrollArea = document.getElementById('editor-scroll-area');
+        scrollArea.addEventListener('scroll', () => { if(!isVerticalToolbar && window.innerWidth > 600) document.getElementById('editor-toolbar').classList.toggle('scrolled', scrollArea.scrollTop > 30); });
+
+        // --- SKETCH LOGIC ---
+        const viewSketch = document.getElementById('view-sketch'); const canvas = document.getElementById('sketch-canvas'); const ctx = canvas.getContext('2d');
+        let isDrawing = false, sketchTool = 'brush'; let lastPos = null, lastTime = 0; let undoStack = [], redoStack = [];
+        let targetW = 1, targetH = 1;
+        
+        const sizeInput = document.getElementById('sketch-brush-size');
+        const opacityInput = document.getElementById('sketch-opacity');
+
+        window.promptSketchRatio = () => { document.getElementById('ratio-modal').classList.add('active'); };
+        window.setRatioChoice = (w, h, el) => { targetW=w; targetH=h; document.querySelectorAll('.ratio-box').forEach(b=>b.classList.remove('active')); el.classList.add('active'); };
+        window.closeRatioModal = () => { document.getElementById('ratio-modal').classList.remove('active'); };
+        window.confirmSketchRatio = () => { closeRatioModal(); openSketch(targetW, targetH); };
+
+        const openSketch = (wRatio, hRatio) => {
+            viewSketch.classList.add('active');
+            const cont = document.getElementById('canvas-container');
+            const padding = 40; const maxW = cont.clientWidth - padding; const maxH = cont.clientHeight - padding;
+            let w = maxW, h = w * (hRatio / wRatio);
+            if (h > maxH) { h = maxH; w = h * (wRatio / hRatio); }
+            canvas.width = w; canvas.height = h;
+            ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height);
+            undoStack = []; redoStack = []; saveState();
+            setTool('brush'); 
+        };
+        
+        window.closeSketch = () => viewSketch.classList.remove('active');
+        
+        window.clearSketchCanvas = () => {
+            showModal("Xóa sạch bảng vẽ?", "Hành động này sẽ xóa toàn bộ nội dung đang vẽ.", "Xóa ngay", true, () => {
+                ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height);
+                saveState();
+            });
+        };
+
+        window.setTool = (t) => { 
+            sketchTool = t; 
+            document.querySelectorAll('.sketch-tool-btn').forEach(b=>b.classList.remove('active-tool')); document.getElementById('btn-tool-'+t).classList.add('active-tool'); 
+            if(t === 'brush' || t === 'eraser') {
+                sizeInput.value = sketchSizes[t];
+                opacityInput.value = sketchOpacities[t];
+            }
+        };
+
+        sizeInput.addEventListener('input', (e) => { if(sketchTool === 'brush' || sketchTool === 'eraser') sketchSizes[sketchTool] = e.target.value; });
+        opacityInput.addEventListener('input', (e) => { if(sketchTool === 'brush' || sketchTool === 'eraser') sketchOpacities[sketchTool] = e.target.value; });
+
+        const saveState = () => { if(undoStack.length > 20) undoStack.shift(); undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height)); redoStack = []; };
+        window.undo = () => { if(undoStack.length > 1) { redoStack.push(undoStack.pop()); ctx.putImageData(undoStack[undoStack.length-1], 0, 0); } };
+        window.redo = () => { if(redoStack.length > 0) { const s = redoStack.pop(); undoStack.push(s); ctx.putImageData(s, 0, 0); } };
+
+        window.addEventListener('keydown', (e) => {
+            if(!viewSketch.classList.contains('active')) return;
+            if (e.ctrlKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+            if (e.ctrlKey && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); }
+        });
+
+        const getPos = (e) => { const r = canvas.getBoundingClientRect(); const x = e.touches ? e.touches[0].clientX : e.clientX; const y = e.touches ? e.touches[0].clientY : e.clientY; return { x: (x-r.left)*(canvas.width/r.width), y: (y-r.top)*(canvas.height/r.height) }; };
+        
+        const floodFill = (x, y, fillColor) => {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height); const data = imgData.data; const target = (y*canvas.width + x)*4;
+            const tr=data[target], tg=data[target+1], tb=data[target+2], ta=data[target+3];
+            const hex2rgb = (hex) => { const m=hex.match(/\w\w/g); return [parseInt(m[0],16),parseInt(m[1],16),parseInt(m[2],16),255]; };
+            const fColor = hex2rgb(fillColor);
+            if(tr===fColor[0] && tg===fColor[1] && tb===fColor[2]) return;
+            const match = (i) => data[i]===tr && data[i+1]===tg && data[i+2]===tb && data[i+3]===ta;
+            const setPix = (i) => { data[i]=fColor[0]; data[i+1]=fColor[1]; data[i+2]=fColor[2]; data[i+3]=fColor[3]; };
+            const stack = [[x,y]];
+            while(stack.length) {
+                let [cx, cy] = stack.pop(); let idx = (cy*canvas.width + cx)*4;
+                while(cy >= 0 && match(idx)) { cy--; idx -= canvas.width*4; }
+                cy++; idx += canvas.width*4; let spanL = false, spanR = false;
+                while(cy < canvas.height && match(idx)) {
+                    setPix(idx);
+                    if(cx > 0) { if(match(idx-4)){ if(!spanL){ stack.push([cx-1, cy]); spanL=true; } } else if(spanL) spanL=false; }
+                    if(cx < canvas.width-1) { if(match(idx+4)){ if(!spanR){ stack.push([cx+1, cy]); spanR=true; } } else if(spanR) spanR=false; }
+                    cy++; idx += canvas.width*4;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const pos = getPos(e);
+            if(sketchTool === 'bucket') { floodFill(Math.floor(pos.x), Math.floor(pos.y), document.getElementById('sketch-color').value); saveState(); return; }
+            isDrawing = true; lastPos = pos; lastTime = Date.now(); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+        });
+        
+        canvas.addEventListener('pointermove', (e) => {
+            if(!isDrawing || sketchTool === 'bucket') return; e.preventDefault();
+            const pos = getPos(e); const now = Date.now();
+            const dist = Math.hypot(pos.x - lastPos.x, pos.y - lastPos.y);
+            const speed = dist / Math.max(1, (now - lastTime));
+            
+            let baseSize = parseFloat(sketchSizes[sketchTool]);
+            let currentSize = baseSize;
+            
+            if(document.getElementById('sketch-taper').checked && sketchTool === 'brush') {
+                const reduction = speed * 4;
+                const targetSize = Math.max(0.5, baseSize - reduction);
+                currentSize = currentSize * 0.4 + targetSize * 0.6;
+            }
+            
+            ctx.lineTo(pos.x, pos.y); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = currentSize; ctx.globalAlpha = sketchOpacities[sketchTool];
+            
+            if(sketchTool === 'eraser') { 
+                ctx.globalCompositeOperation = 'source-over'; 
+                ctx.strokeStyle = '#ffffff'; 
+            } else { 
+                ctx.globalCompositeOperation = 'source-over'; 
+                ctx.strokeStyle = document.getElementById('sketch-color').value; 
+            }
+            
+            ctx.stroke(); lastPos = pos; lastTime = now;
+        });
+        
+        const endDraw = () => { if(isDrawing) { isDrawing = false; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; saveState(); } };
+        canvas.addEventListener('pointerup', endDraw); canvas.addEventListener('pointerout', endDraw);
+
+        window.exportSketch = () => { currentImages.push(canvas.toDataURL("image/png")); hasUnsavedChanges=true; renderImagesInEditor(); closeSketch(); };
+
+        // RUN
+        document.addEventListener('DOMContentLoaded', async () => { initSetup(); await DBModule.init(); renderHome(); });
+    </script>
+</body>
+</html>
